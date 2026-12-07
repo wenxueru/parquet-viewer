@@ -1,0 +1,115 @@
+{
+  "name": "parquet-viewer",
+  "displayName": "Parquet Viewer",
+  "description": "Browse Apache Parquet files in VS Code with a read-only table, record inspector, and schema view.",
+  "icon": "media/icon.png",
+  "version": "0.0.1",
+  "publisher": "XueruWen",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/wenxueru/parquet-viewer.git"
+  },
+  "homepage": "https://github.com/wenxueru/parquet-viewer#readme",
+  "bugs": {
+    "url": "https://github.com/wenxueru/parquet-viewer/issues"
+  },
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "keywords": [
+    "parquet",
+    "apache parquet",
+    "columnar",
+    "data viewer",
+    "vscode"
+  ],
+  "main": "./dist/extension.cjs",
+  "extensionKind": [
+    "workspace"
+  ],
+  "files": [
+    "dist/extension.cjs",
+    "dist/parquet-worker.cjs",
+    "dist/webview.js",
+    "media",
+    "README.md",
+    "README.zh-CN.md",
+    "CHANGELOG.md",
+    "LICENSE",
+    "NOTICE",
+    "THIRD_PARTY_NOTICES.txt",
+    "examples/sample.parquet"
+  ],
+  "contributes": {
+    "customEditors": [
+      {
+        "viewType": "xueruwen.parquetViewer",
+        "displayName": "Parquet Viewer",
+        "selector": [
+          {
+            "filenamePattern": "*.parquet"
+          }
+        ],
+        "priority": "default"
+      }
+    ],
+    "commands": [
+      {
+        "command": "parquetViewer.open",
+        "title": "Parquet Viewer: Open File"
+      },
+      {
+        "command": "parquetViewer.find",
+        "title": "Find in Parquet Viewer",
+        "icon": "$(search)"
+      }
+    ],
+    "menus": {
+      "editor/title": [
+        {
+          "command": "parquetViewer.find",
+          "when": "activeCustomEditorId == xueruwen.parquetViewer",
+          "group": "navigation"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "parquetViewer.find",
+          "when": "activeCustomEditorId == xueruwen.parquetViewer"
+        }
+      ],
+      "explorer/context": [
+        {
+          "command": "parquetViewer.open",
+          "when": "resourceExtname == .parquet",
+          "group": "navigation@90"
+        }
+      ]
+    }
+  },
+  "scripts": {
+    "build": "node build.mjs",
+    "clean": "node scripts/clean.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "npm run typecheck && npm run build && node --test test/*.test.mjs",
+    "vscode:prepublish": "npm test",
+    "package": "vsce package --no-dependencies --out parquet-viewer.vsix"
+  },
+  "dependencies": {
+    "hyparquet": "1.34.3",
+    "hyparquet-compressors": "1.1.4"
+  },
+  "devDependencies": {
+    "@types/node": "20.19.43",
+    "@types/vscode": "1.85.0",
+    "@vscode/vsce": "3.9.2",
+    "esbuild": "0.25.12",
+    "hyparquet-writer": "0.18.5",
+    "jsdom": "26.1.0",
+    "typescript": "5.9.3"
+  }
+}
