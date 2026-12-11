@@ -17,9 +17,10 @@ function textFormat(cell: Cell): TextFormat {
 }
 
 function valueElement(cell: Cell, format: TextFormat): HTMLElement {
-  const value = format === "json"
-    ? element("pre", "record-value record-json")
-    : element("div", cell.kind === "text" ? "record-value" : "record-value record-structured");
+  const value = format === "json" ? element("pre", "record-value record-json")
+    : cell.kind !== "text" ? element("div", "record-value record-structured")
+    : format === "plain" ? element("pre", "record-value record-plain")
+    : element("div", "record-value");
   if (cell.kind === "null" || !cell.text) {
     value.classList.add("record-empty-value");
     value.textContent = cell.kind === "null" ? "NULL" : "Empty";
@@ -37,16 +38,42 @@ export function createRecordView(
   const count = new Intl.NumberFormat();
   const media = new Map<number, { gallery: HTMLElement; status: HTMLElement }>();
   const pagers = new Map<number, ReturnType<typeof pagedField>>();
+  const refreshTextViews: (() => void)[] = [];
+  let renderText = true;
   let copyStatus: HTMLElement | undefined;
   let imageDialog: ReturnType<typeof createImageDialog> | undefined;
 
   function reset(...contents: HTMLElement[]): void {
     media.clear();
     pagers.clear();
+    refreshTextViews.length = 0;
     copyStatus = undefined;
     imageDialog = undefined;
     root.replaceChildren(...contents);
     root.scrollTop = 0;
+  }
+
+  function textView(value: Cell, format: TextFormat) {
+    let node = valueElement(value, renderText ? format : "plain");
+
+    function render(): void {
+      const replacement = valueElement(value, renderText ? format : "plain");
+      node.replaceWith(replacement);
+      node = replacement;
+    }
+
+    refreshTextViews.push(() => {
+      if (format !== "plain") render();
+    });
+    return {
+      get node() { return node; },
+      get text() { return value.text; },
+      show(next: Cell, nextFormat: TextFormat): void {
+        value = next;
+        format = nextFormat;
+        render();
+      },
+    };
   }
 
   function showMessage(text: string, style: "loading" | "error" | "empty"): void {
@@ -105,19 +132,18 @@ export function createRecordView(
     controls.append(previous, next, label, go);
     const status = element("p", "record-text-status");
     status.setAttribute("role", "status");
-    let body = valueElement(first, format);
-    let text = first.text;
+    const body = textView(first, format);
     let page: number | undefined = previewOnly ? undefined : 0;
     let jsonDocument = format === "json";
     let waiting = false;
     const actions = element("div", "record-text-actions");
     const open = element("button", "control", "Open full text");
     open.type = "button";
-    const copyPart = copyButton("Copy this part", () => text);
+    const copyPart = copyButton("Copy this part", () => body.text);
     actions.append(open, copyPart);
     heading.append(actions);
     navigation.append(heading, controls, status);
-    section.append(navigation, body);
+    section.append(navigation, body.node);
 
     function updateControls(): void {
       const isPreview = page === undefined;
@@ -161,13 +187,10 @@ export function createRecordView(
           && headingBounds.top < viewport.bottom;
         page = nextPage;
         waiting = false;
-        text = nextText;
         // Only the first page can identify a JSON document whose later parts start mid-object.
-        if (nextPage === 0) jsonDocument = looksLikeJson(text);
-        const value: Cell = { kind: "text", text };
-        const nextBody = valueElement(value, jsonDocument ? "json" : textFormat(value));
-        body.replaceWith(nextBody);
-        body = nextBody;
+        if (nextPage === 0) jsonDocument = looksLikeJson(nextText);
+        const value: Cell = { kind: "text", text: nextText };
+        body.show(value, jsonDocument ? "json" : textFormat(value));
         status.textContent = "";
         updateControls();
         if (headingVisible) section.scrollIntoView({ block: "start" });
@@ -223,7 +246,8 @@ export function createRecordView(
         section.classList.add("record-field-compact");
       }
       if (value.kind !== "null" && value.text) heading.append(copyButton("Copy " + name, () => value.text, value.truncated));
-      section.append(heading, valueElement(value, format));
+      const body = value.kind === "text" ? textView(value, format).node : valueElement(value, format);
+      section.append(heading, body);
       if (value.truncated) section.append(element("p", "record-truncated", "Showing a preview of this value."));
     }
     return section;
@@ -235,6 +259,17 @@ export function createRecordView(
     const status = element("p", "record-copy-status");
     status.setAttribute("role", "status");
     heading.append(element("h2", "", "Record " + count.format(index + 1)), status);
+    if (fields.some(field => field.value.kind === "text")) {
+      const toggle = element("button", "control record-render-toggle", "Render text");
+      toggle.type = "button";
+      toggle.setAttribute("aria-pressed", String(renderText));
+      toggle.onclick = () => {
+        renderText = !renderText;
+        toggle.setAttribute("aria-pressed", String(renderText));
+        for (const refresh of refreshTextViews) refresh();
+      };
+      heading.append(toggle);
+    }
     content.append(heading);
     reset(content);
     copyStatus = status;

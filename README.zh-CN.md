@@ -32,6 +32,8 @@
 | **Records** | 查看一条记录的全部字段和嵌入图片，分段阅读和复制长文本。JSON、JSON Lines 和代码块按字段内容识别。 |
 | **Schema** | 查看嵌套字段、类型、可空性和压缩格式。 |
 
+**Records** 默认开启 **Render text**。关闭后可按原文查看字符串，保留换行和缩进。**Copy** 始终复制原文。
+
 点击编辑器标题栏的搜索图标，或在 macOS 上按 **⌘F**、在 Windows 或 Linux 上按 **Ctrl+F**，即可打开 VS Code 自带的查找框。它在当前视图中查找，包括已加载的表格页、打开的记录或 Schema。
 
 ![浅色主题下的记录详情，包含字段名、类型和嵌套 JSON 值](media/preview-records.png)

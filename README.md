@@ -32,6 +32,8 @@ If another extension opens the file, right-click the tab and choose **Reopen Edi
 | **Records** | Inspect every field in a row, preview embedded images, and read or copy long text one part at a time. JSON, JSON Lines, and fenced code are recognized from their content. |
 | **Schema** | Inspect nested fields, types, nullability, and compression codecs. |
 
+**Render text** is on by default in Records. Turn it off to see strings as written, with their original line breaks and indentation. **Copy** uses the original text either way.
+
 Click the search icon in the editor title bar, or press **⌘F** on macOS or **Ctrl+F** on Windows and Linux, to open VS Code's Find widget. It searches the loaded table page, the open record, or the schema, depending on the current view.
 
 ![Light-theme record inspector showing field names, types, and a nested JSON value](media/preview-records.png)

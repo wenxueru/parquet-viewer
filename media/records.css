@@ -153,6 +153,15 @@ body:is(.vscode-light, .vscode-high-contrast-light) :is(#record-content, #cell-h
   font: 12px/1.65 var(--mono);
 }
 
+.record-plain { font-family: inherit; }
+.record-field:not(.record-field-compact) .record-plain { max-inline-size: 76ch; }
+
+.record-render-toggle { margin-inline-start: auto; }
+.record-render-toggle[aria-pressed="true"] {
+  border-color: var(--focus);
+  background: var(--selection);
+}
+
 .record-value.record-json,
 .record-code-block {
   font: 12px/1.62 var(--mono);

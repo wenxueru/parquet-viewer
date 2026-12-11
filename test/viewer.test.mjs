@@ -278,9 +278,10 @@ test("opens Records from a table row and copies an exact scalar value", t => {
   assert.equal(view.byId("data-panel").hidden, true);
 
   const exact = "9007199254740993";
+  const prose = "\n【Notes】\n# Sample\n\tKeep this indentation.  \n" + unsafe + "\n";
   replyRow(view, row, [
     { value: { kind: "number", text: exact } },
-    { value: { kind: "text", text: unsafe } },
+    { value: { kind: "text", text: prose } },
     { value: { kind: "nested", text: '{ "status": "ready" }' } },
   ]);
   const size = view.byId("page-size");
@@ -290,7 +291,11 @@ test("opens Records from a table row and copies an exact scalar value", t => {
   assert.equal(view.byId("record-row-24"), null);
   assert.equal(view.requests("row").length, 1, "changing page size keeps the current record");
   assert.match(recordField(view, 0).textContent, /9007199254740993/);
-  assert.match(recordField(view, 1).textContent, /img src=/);
+  const plain = recordField(view, 1).querySelector("pre.record-plain");
+  assert.equal(plain.textContent, prose);
+  assert.equal(plain.childElementCount, 0);
+  clickFieldButton(recordField(view, 1), "Copy " + unsafe);
+  assert.deepEqual(view.last(), { type: "copy", text: prose });
   assert.match(recordField(view, 2).textContent, /ready/);
   assert.equal(view.document.querySelector('img[src="x"]'), null);
   clickFieldButton(recordField(view, 0), "Copy id");
@@ -374,6 +379,8 @@ test("browses generic Records lazily and previews each value by content", t => {
     { value: { kind: "text", text: journal, truncated: true }, textLength: journal.length + journalContinuation.length },
     { value: { kind: "text", text: fullAppendix.slice(0, 8), truncated: true }, textLength: fullAppendix.length },
   ]);
+  const renderText = recordContent.querySelector(".record-render-toggle");
+  assert.equal(renderText.getAttribute("aria-pressed"), "true");
   const code = recordField(view, 1);
   assert.equal(code.querySelector("code.record-inline-code").textContent, "status");
   const fence = code.querySelector("pre.record-code-block > code");
@@ -423,6 +430,17 @@ test("browses generic Records lazily and previews each value by content", t => {
   clickFieldButton(recordField(view, 2), "Copy this part");
   assert.deepEqual(view.last(), { type: "copy", text: lastPacket });
 
+  renderText.click();
+  assert.equal(renderText.getAttribute("aria-pressed"), "false");
+  const rawRemarks = code.querySelector("pre.record-plain");
+  assert.equal(rawRemarks.textContent, remarks);
+  assert.equal(rawRemarks.childElementCount, 0);
+  assert.equal(recordField(view, 2).querySelector("pre.record-plain").textContent, lastPacket);
+  assert.equal(recordField(view, 2).querySelector("input").value, "2");
+  assert.equal(view.requests("text").length, 2, "switching format does not fetch text again");
+  clickFieldButton(code, "Copy remarks");
+  assert.deepEqual(view.last(), { type: "copy", text: remarks });
+
   const appendix = recordField(view, 6);
   assert.doesNotMatch(appendix.textContent, /Second line/);
   const openAppendix = [...appendix.querySelectorAll("button")].find(button => button.textContent === "Open full text");
@@ -435,6 +453,11 @@ test("browses generic Records lazily and previews each value by content", t => {
   view.deliver({
     type: "text", requestId: appendixRequest.requestId, index: 52, column: 6, page: 0, text: fullAppendix,
   });
+  assert.equal(appendix.querySelector("pre.record-plain").textContent, fullAppendix);
+  assert.equal(view.document.activeElement.getAttribute("aria-label"), "Copy this part");
+  renderText.click();
+  assert.equal(renderText.getAttribute("aria-pressed"), "true");
+  assert.equal(recordField(view, 2).querySelector(".record-json").textContent, lastPacket);
   assert.equal(appendix.querySelector(".record-json").textContent, fullAppendix);
   assert.equal(appendix.querySelector(".json-key").textContent, '"notes"');
   assert.equal(view.document.activeElement.getAttribute("aria-label"), "Copy this part");
