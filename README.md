@@ -55,8 +55,10 @@ npm run package
 code --install-extension ./parquet-viewer.vsix --force
 ```
 
-`npm run package` runs the tests before building the VSIX. Use `npm test` to run the tests or `npm run clean` to remove the generated files. See the [release guide](RELEASING.md) for maintainer steps.
+`npm run package` runs the tests before building the VSIX. Use `npm test` to run the tests or `npm run clean` to remove the generated files.
+
+To publish a release, attach `parquet-viewer.vsix` from the matching [GitHub Actions build](https://github.com/wenxueru/parquet-viewer/actions/workflows/package.yml) to a GitHub release for the version in `package.json`.
 
 ## License
 
-[Apache License 2.0](LICENSE) · [Third-party notices](THIRD_PARTY_NOTICES.txt)
+[Apache License 2.0](LICENSE) · [Third-party notices](NOTICE)

@@ -41,7 +41,6 @@
     "CHANGELOG.md",
     "LICENSE",
     "NOTICE",
-    "THIRD_PARTY_NOTICES.txt",
     "examples/sample.parquet"
   ],
   "contributes": {

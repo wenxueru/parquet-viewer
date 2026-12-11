@@ -55,8 +55,10 @@ npm run package
 code --install-extension ./parquet-viewer.vsix --force
 ```
 
-`npm run package` 会先运行测试，再生成 VSIX。单独运行测试用 `npm test`，清理构建产物用 `npm run clean`。维护者可参考[发布指南](RELEASING.md)。
+`npm run package` 会先运行测试，再生成 VSIX。单独运行测试用 `npm test`，清理构建产物用 `npm run clean`。
+
+发布时，按 `package.json` 中的版本号创建 GitHub Release，并附上对应 [GitHub Actions 构建](https://github.com/wenxueru/parquet-viewer/actions/workflows/package.yml) 生成的 `parquet-viewer.vsix`。
 
 ## 许可证
 
-[Apache 2.0 许可证](LICENSE) · [第三方声明](THIRD_PARTY_NOTICES.txt)
+[Apache 2.0 许可证](LICENSE) · [第三方声明](NOTICE)
