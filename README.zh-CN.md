@@ -1,3 +1,5 @@
+[English](README.md) · **简体中文**
+
 <div align="center">
   <img src="media/icon.png" alt="Parquet Viewer 标志" width="104" height="104">
   <h1>Parquet Viewer</h1>
@@ -13,8 +15,6 @@
   </p>
   <img src="media/preview-data.png" alt="深色主题下的 Parquet 表格、字段类型和翻页控件" width="900">
 </div>
-
-[English](README.md)
 
 ## 快速开始
 

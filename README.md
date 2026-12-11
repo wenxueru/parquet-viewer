@@ -1,3 +1,5 @@
+**English** · [简体中文](README.zh-CN.md)
+
 <div align="center">
   <img src="media/icon.png" alt="Parquet Viewer logo" width="104" height="104">
   <h1>Parquet Viewer</h1>
@@ -13,8 +15,6 @@
   </p>
   <img src="media/preview-data.png" alt="Dark-theme Parquet Viewer showing rows, column types, and page controls" width="900">
 </div>
-
-[简体中文](README.zh-CN.md)
 
 ## Quick start
 
